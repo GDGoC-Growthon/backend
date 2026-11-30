@@ -1,0 +1,9 @@
+spring:
+  profiles:
+    include: secret
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
