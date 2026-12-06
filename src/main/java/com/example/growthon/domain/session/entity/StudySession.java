@@ -96,10 +96,6 @@ public class StudySession {
         this.toiletStartedAt = null;
     }
 
-    public void addPenaltyMinutes(int addedPenaltyMinutes) {
-        this.penaltyMinutes += addedPenaltyMinutes;
-    }
-
     public void complete(int recognizedFocusMinutes, LocalDateTime endedAt) {
         this.focusMinutes = recognizedFocusMinutes;
         this.status = SessionStatus.COMPLETED;

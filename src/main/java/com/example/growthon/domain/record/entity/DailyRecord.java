@@ -32,7 +32,7 @@ public class DailyRecord {
     @Column(name = "routine_type", nullable = false, length = 20)
     private RoutineType routineType;
 
-    @Builder.Default
+    @Builder.Default  // 기본값 설정을 위해 Builder 뒤에 ".Default" 붙이기
     @Column(name = "notification_allowed", nullable = false)
     private boolean notificationAllowed = false;
 
@@ -99,5 +99,9 @@ public class DailyRecord {
 
     public void increaseWarningCount() {
         this.warningCount += 1;
+    }
+
+    public void updateStatus(DailyStatus status) {
+        this.status = status;
     }
 }

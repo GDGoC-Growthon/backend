@@ -1,7 +1,7 @@
 package com.example.growthon.domain.session.enums;
 
 public enum SessionStatus {
-    ATTENDING,
+    IN_PROGRESS,
     EARLY_LEAVE,
     COMPLETED
 }
