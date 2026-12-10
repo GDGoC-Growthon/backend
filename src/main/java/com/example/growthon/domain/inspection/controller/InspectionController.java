@@ -14,25 +14,25 @@ import com.example.growthon.domain.inspection.dto.InspectionDto.PassResponse;
 import com.example.growthon.domain.inspection.dto.InspectionDto.PenaltyCompleteResponse;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class InspectionController {
 
     private final InspectionService inspectionService;
 
-    @PostMapping("/inspections/{inspectionId}/pass")
+    @PostMapping("/{inspectionId}/pass")
     public ResponseEntity<PassResponse> passInspection(@PathVariable Long inspectionId) {
         return ResponseEntity.ok(inspectionService.passInspection(inspectionId));
     }
 
-    @PostMapping("/sessions/{sessionId}/inspections/fail")
+    @PostMapping("/{sessionId}/inspections/fail")
     public ResponseEntity<FailResponse> failInspection(
             @PathVariable Long sessionId,
             @RequestBody FailRequest request) {
         return ResponseEntity.ok(inspectionService.failInspection(sessionId, request));
     }
 
-    @PostMapping("/inspections/{inspectionId}/penalty-complete")
+    @PostMapping("/{inspectionId}/penalty-complete")
     public ResponseEntity<PenaltyCompleteResponse> completePenalty(@PathVariable Long inspectionId) {
         return ResponseEntity.ok(inspectionService.completePenalty(inspectionId));
     }

@@ -20,7 +20,7 @@ import com.example.growthon.domain.session.dto.SessionDto.ToiletEndResponse;
 import com.example.growthon.domain.session.dto.SessionDto.ToiletStartResponse;
 
 @RestController
-@RequestMapping("/api/sessions")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class StudySessionController {
 
