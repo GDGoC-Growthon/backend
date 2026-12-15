@@ -1,7 +1,7 @@
 package com.growthon.domain.inspection.enums;
 
 public enum PenaltyType {
-    None,
+    NONE,
     WARNING,
     COPY_TEXT
 }

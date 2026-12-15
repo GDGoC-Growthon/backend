@@ -101,4 +101,15 @@ public class StudySession {
         this.status = SessionStatus.COMPLETED;
         this.endedAt = endedAt;
     }
+    public boolean isOwnedBy(Long userId) {
+        return this.dailyRecord.isOwnedBy(userId);
+    }
+
+    public boolean isInProgress() {
+        return this.status == SessionStatus.IN_PROGRESS;
+    }
+
+    public boolean isOnToilet() {
+        return this.toiletStartedAt != null;
+    }
 }
