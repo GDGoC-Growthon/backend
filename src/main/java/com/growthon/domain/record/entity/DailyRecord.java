@@ -104,4 +104,9 @@ public class DailyRecord {
     public void updateStatus(DailyStatus status) {
         this.status = status;
     }
+
+    // DailyRecord
+    public boolean isOwnedBy(Long userId) {
+        return this.user.getId().equals(userId);
+    }
 }
