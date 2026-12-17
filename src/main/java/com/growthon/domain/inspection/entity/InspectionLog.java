@@ -52,7 +52,7 @@ public class InspectionLog {
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "penalty_type", nullable = false, length = 20)
-    private PenaltyType penaltyType = PenaltyType.None;
+    private PenaltyType penaltyType = PenaltyType.NONE;
 
     @Builder.Default
     @Column(name = "penalty_completed", nullable = false)

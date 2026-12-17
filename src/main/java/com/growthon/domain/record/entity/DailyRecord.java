@@ -110,6 +110,11 @@ public class DailyRecord {
         this.status = status;
     }
 
+    // DailyRecord
+    public boolean isOwnedBy(Long userId) {
+        return this.user.getId().equals(userId);
+    }
+
     public void updateTimetable(RoutineType routineType, boolean notificationAllowed, double targetPeriods) {
         this.routineType = routineType;
         this.notificationAllowed = notificationAllowed;

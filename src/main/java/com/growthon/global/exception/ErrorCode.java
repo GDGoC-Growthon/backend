@@ -28,7 +28,14 @@ public enum ErrorCode {
     INVALID_REFRESH_TOKEN("AUTH_005", HttpStatus.UNAUTHORIZED, "유효하지 않은 Refresh Token입니다."),
     REFRESH_TOKEN_NOT_FOUND("AUTH_006", HttpStatus.UNAUTHORIZED, "로그인 기록이 없습니다."),
     REFRESH_TOKEN_REUSED("AUTH_007", HttpStatus.UNAUTHORIZED, "이미 사용한 Refresh Token입니다."),
-    ACCESS_PERMISSION_REQUIRED("AUTH_008", HttpStatus.FORBIDDEN, "관리자의 권한이 필요합니다.");
+    ACCESS_PERMISSION_REQUIRED("AUTH_008", HttpStatus.FORBIDDEN, "관리자의 권한이 필요합니다."),
+
+    // Study
+    DAILY_RECORD_NOT_FOUND("STUDY_001", HttpStatus.NOT_FOUND, "존재하지 않는 일일 기록입니다."),
+    SESSION_NOT_FOUND("STUDY_002", HttpStatus.NOT_FOUND, "존재하지 않는 교시입니다."),
+    INSPECTION_NOT_FOUND("STUDY_003", HttpStatus.NOT_FOUND, "존재하지 않는 불시점검 기록입니다."),
+    NOT_MY_RECORD("STUDY_004", HttpStatus.FORBIDDEN, "본인의 기록만 사용할 수 있습니다."),
+    INSPECTION_SESSION_MISMATCH("STUDY_005", HttpStatus.BAD_REQUEST, "해당 교시의 불시점검이 아닙니다.");
 
 
     private final String code;
