@@ -1,6 +1,7 @@
 package com.growthon.domain.record.entity;
 
 import com.growthon.domain.record.enums.DailyStatus;
+import com.growthon.domain.record.enums.LunchType;
 import com.growthon.domain.record.enums.RoutineType;
 import com.growthon.domain.user.entity.User;
 import jakarta.persistence.*;
@@ -70,6 +71,10 @@ public class DailyRecord {
     @Column(name = "lunch_completed", nullable = false)
     private boolean lunchCompleted = false;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "lunch_type", length = 20)
+    private LunchType lunchType;
+
     @Builder.Default
     @Column(name = "sleep_penalty_applied", nullable = false)
     private boolean sleepPenaltyApplied = false;
@@ -103,5 +108,28 @@ public class DailyRecord {
 
     public void updateStatus(DailyStatus status) {
         this.status = status;
+    }
+
+    public void updateTimetable(RoutineType routineType, boolean notificationAllowed, double targetPeriods) {
+        this.routineType = routineType;
+        this.notificationAllowed = notificationAllowed;
+        this.targetPeriods = this.completedPeriods + targetPeriods;
+        this.status = DailyStatus.ATTENDING;
+    }
+
+    public double getNextPeriodNumber() {
+        double unit = (this.routineType == RoutineType.REGULAR) ? 1.0 : 0.5;
+        return this.completedPeriods + unit;
+    }
+
+    public void completeLunch(LunchType lunchType) {
+        this.lunchType = lunchType;
+        this.lunchCompleted = true;
+    }
+
+    public void applySleepPenalty() {
+        this.lunchType = LunchType.SLEEP;
+        this.sleepPenaltyApplied = true;
+        this.status = DailyStatus.FORCED_LEAVE;
     }
 }
