@@ -115,23 +115,35 @@ public class DailyRecord {
         return this.user.getId().equals(userId);
     }
 
-    public void updateTimetable(RoutineType routineType, boolean notificationAllowed, double targetPeriods) {
+    // 시간표 재설정 및 등교 상태 ATTENDING 설정
+    public void updateTimetable(RoutineType routineType, boolean notificationAllowed) {
         this.routineType = routineType;
         this.notificationAllowed = notificationAllowed;
-        this.targetPeriods = this.completedPeriods + targetPeriods;
+        this.targetPeriods = this.completedPeriods + 2.0;
+        this.lunchCompleted = false;
+        this.lunchType = null;
+        this.sleepPenaltyApplied = false;
         this.status = DailyStatus.ATTENDING;
     }
 
+    // 루틴 타입(REGULAR: 1.0, SHORT: 0.5)에 따른 다음 교시 번호 계산
     public double getNextPeriodNumber() {
         double unit = (this.routineType == RoutineType.REGULAR) ? 1.0 : 0.5;
         return this.completedPeriods + unit;
     }
 
+    // 불시점검 알림 허용 변경
+    public void updateNotificationAllowed(boolean notificationAllowed) {
+        this.notificationAllowed = notificationAllowed;
+    }
+
+    // 점심시간 활동 기록 및 완료 처리
     public void completeLunch(LunchType lunchType) {
         this.lunchType = lunchType;
         this.lunchCompleted = true;
     }
 
+    // 점심시간 응답 없음 확인 및 강제 하교 처리
     public void applySleepPenalty() {
         this.lunchType = LunchType.SLEEP;
         this.sleepPenaltyApplied = true;

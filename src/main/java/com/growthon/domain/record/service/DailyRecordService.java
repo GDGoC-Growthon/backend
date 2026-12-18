@@ -5,9 +5,12 @@ import com.growthon.domain.record.entity.DailyRecord;
 import com.growthon.domain.record.enums.DailyStatus;
 import com.growthon.domain.record.enums.LunchType;
 import com.growthon.domain.record.repository.DailyRecordRepository;
-import com.growthon.domain.session.repository.StudySessionRepository;
 import com.growthon.domain.user.entity.User;
 import com.growthon.domain.user.repository.UserRepository;
+import com.growthon.global.exception.BadRequestException;
+import com.growthon.global.exception.ErrorCode;
+import com.growthon.global.exception.ForbiddenException;
+import com.growthon.global.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,13 +26,48 @@ public class DailyRecordService {
 
     private final UserRepository userRepository;
     private final DailyRecordRepository dailyRecordRepository;
-    private final StudySessionRepository studySessionRepository;
+
+    // 등교
+    public HomeResponse getHome(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        Optional<DailyRecord> existingRecord = dailyRecordRepository.findByUserAndStudyDate(user, LocalDate.now());
+
+        // 오늘 첫 등교인 경우
+        if (existingRecord.isEmpty()) {
+            return HomeResponse.builder()
+                    .hasRecord(false)
+                    .userName(user.getName())
+                    .studyDate(LocalDate.now())
+                    .totalStudyMinutes(user.getTotalStudyMinutes())
+                    .build();
+        }
+
+        // 오늘 등교 기록이 있는 경우
+        DailyRecord dailyRecord = existingRecord.get();
+
+        return HomeResponse.builder()
+                .hasRecord(true)
+                .dailyRecordId(dailyRecord.getId())
+                .userName(user.getName())
+                .studyDate(dailyRecord.getStudyDate())
+                .routineType(dailyRecord.getRoutineType())
+                .notificationAllowed(dailyRecord.isNotificationAllowed())
+                .targetPeriods(dailyRecord.getTargetPeriods())
+                .completedPeriods(dailyRecord.getCompletedPeriods())
+                .nextPeriodNumber(dailyRecord.getNextPeriodNumber())
+                .todayFocusMinutes(dailyRecord.getTodayFocusMinutes())
+                .totalStudyMinutes(user.getTotalStudyMinutes())
+                .dailyStatus(dailyRecord.getStatus())
+                .build();
+    }
 
     // 시간표 설정
     @Transactional
     public TimetableResponse createTimetable(Long userId, TimetableRequest request) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 학생입니다."));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
 
         LocalDate studyDate = LocalDate.now();
 
@@ -41,8 +79,7 @@ public class DailyRecordService {
             dailyRecord = existingRecord.get();
             dailyRecord.updateTimetable(
                     request.getRoutineType(),
-                    request.isNotificationAllowed(),
-                    request.getTargetPeriods()
+                    request.getNotificationAllowed()
             );
         } else {
             dailyRecord = dailyRecordRepository.save(
@@ -50,8 +87,8 @@ public class DailyRecordService {
                             .user(user)
                             .studyDate(studyDate)
                             .routineType(request.getRoutineType())
-                            .notificationAllowed(request.isNotificationAllowed())
-                            .targetPeriods(request.getTargetPeriods())
+                            .notificationAllowed(request.getNotificationAllowed())
+                            .targetPeriods(2.0)
                             .status(DailyStatus.ATTENDING)
                             .build()
             );
@@ -71,13 +108,31 @@ public class DailyRecordService {
                 .build();
     }
 
+    // 불시점검 알림 설정 변경
+    @Transactional
+    public NotificationResponse updateNotification(Long userId, Long dailyRecordId, NotificationRequest request) {
+        DailyRecord dailyRecord = dailyRecordRepository.findById(dailyRecordId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DAILY_RECORD_NOT_FOUND));
+
+        if (!dailyRecord.isOwnedBy(userId)) {
+            throw new ForbiddenException(ErrorCode.NOT_MY_RECORD);
+        }
+
+        dailyRecord.updateNotificationAllowed(request.getNotificationAllowed());
+
+        return NotificationResponse.builder()
+                .dailyRecordId(dailyRecord.getId())
+                .notificationAllowed(dailyRecord.isNotificationAllowed())
+                .build();
+    }
+
     // 쉬는 시간 - 오늘 시간표 조회
     public BreakTimetableResponse getTimetable(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 학생입니다."));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
 
         DailyRecord dailyRecord = dailyRecordRepository.findByUserAndStudyDate(user, LocalDate.now())
-                .orElseThrow(() -> new IllegalArgumentException("오늘 등교한 기록이 없습니다."));
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DAILY_RECORD_NOT_FOUND));
 
         double nextPeriodNumber = dailyRecord.getNextPeriodNumber();
 
@@ -96,19 +151,18 @@ public class DailyRecordService {
     // 점심시간 - 정상 완료
     @Transactional
     public LunchCompleteResponse completeLunch(Long userId, Long dailyRecordId, LunchCompleteRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 학생입니다."));
+        DailyRecord dailyRecord = dailyRecordRepository.findById(dailyRecordId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DAILY_RECORD_NOT_FOUND));
 
-        DailyRecord dailyRecord = dailyRecordRepository.findByUserAndId(user, dailyRecordId)
-                .orElseThrow(() -> new IllegalArgumentException("오늘 등교한 기록이 없습니다."));
-
-        LunchType lunchType = request.getLunchType();
-
-        if (dailyRecord.isLunchCompleted() || dailyRecord.getStatus() != DailyStatus.ATTENDING) {
-            throw new IllegalArgumentException("지금은 점심시간이 아니에요.");
+        if (!dailyRecord.isOwnedBy(userId)) {
+            throw new ForbiddenException(ErrorCode.NOT_MY_RECORD);
         }
 
-        dailyRecord.completeLunch(lunchType);
+        if (dailyRecord.isLunchCompleted() || dailyRecord.getStatus() != DailyStatus.ATTENDING) {
+            throw new BadRequestException(ErrorCode.NOT_LUNCH_TIME);
+        }
+
+        dailyRecord.completeLunch(request.getLunchType());
 
         return LunchCompleteResponse.builder()
                 .dailyRecordId(dailyRecordId)
@@ -123,14 +177,15 @@ public class DailyRecordService {
     // 점심시간 - 응답 없음
     @Transactional
     public LunchCompleteResponse timeoutLunchSleep(Long userId, Long dailyRecordId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 학생입니다."));
+        DailyRecord dailyRecord = dailyRecordRepository.findById(dailyRecordId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DAILY_RECORD_NOT_FOUND));
 
-        DailyRecord dailyRecord = dailyRecordRepository.findByUserAndId(user, dailyRecordId)
-                .orElseThrow(() -> new IllegalArgumentException("오늘 등교한 기록이 없습니다."));
+        if (!dailyRecord.isOwnedBy(userId)) {
+            throw new ForbiddenException(ErrorCode.NOT_MY_RECORD);
+        }
 
         if (dailyRecord.isLunchCompleted() || dailyRecord.getStatus() != DailyStatus.ATTENDING) {
-            throw new IllegalArgumentException("지금은 점심시간이 아니에요.");
+            throw new BadRequestException(ErrorCode.NOT_LUNCH_TIME);
         }
 
         dailyRecord.applySleepPenalty();
@@ -148,16 +203,17 @@ public class DailyRecordService {
     // 하교
     @Transactional
     public GoHomeResponse goHome(Long userId, Long dailyRecordId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 학생입니다."));
+        DailyRecord dailyRecord = dailyRecordRepository.findById(dailyRecordId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.DAILY_RECORD_NOT_FOUND));
 
-        DailyRecord dailyRecord = dailyRecordRepository.findByUserAndId(user, dailyRecordId)
-                .orElseThrow(() -> new IllegalArgumentException("오늘 등교한 기록이 없습니다."));
+        if (!dailyRecord.isOwnedBy(userId)) {
+            throw new ForbiddenException(ErrorCode.NOT_MY_RECORD);
+        }
 
         DailyStatus dailyStatus = dailyRecord.getStatus();
 
         if (dailyStatus == DailyStatus.EARLY_LEAVE || dailyStatus == DailyStatus.GO_HOME) {
-            throw new IllegalArgumentException("이미 하교한 상태입니다.");
+            throw new BadRequestException(ErrorCode.ALREADY_GO_HOME);
         }
 
         if (dailyStatus == DailyStatus.ATTENDING) {
@@ -173,7 +229,7 @@ public class DailyRecordService {
 
         return GoHomeResponse.builder()
                 .dailyRecordId(dailyRecord.getId())
-                .userName(user.getName())
+                .userName(dailyRecord.getUser().getName())
                 .studyDate(dailyRecord.getStudyDate())
                 .todayFocusMinutes(dailyRecord.getTodayFocusMinutes())
                 .completedPeriods(dailyRecord.getCompletedPeriods())

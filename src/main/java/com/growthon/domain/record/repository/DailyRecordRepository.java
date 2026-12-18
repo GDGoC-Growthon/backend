@@ -9,5 +9,4 @@ import java.util.Optional;
 
 public interface DailyRecordRepository extends JpaRepository<DailyRecord, Long> {
     Optional<DailyRecord> findByUserAndStudyDate(User user, LocalDate studyDate);
-    Optional<DailyRecord> findByUserAndId(User user, Long id);
 }
