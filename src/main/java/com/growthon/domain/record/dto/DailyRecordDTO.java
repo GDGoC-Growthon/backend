@@ -1,5 +1,6 @@
 package com.growthon.domain.record.dto;
 
+import com.growthon.domain.award.dto.UserAwardDTO.TodayEarnedAwardResponse;
 import com.growthon.domain.record.enums.DailyStatus;
 import com.growthon.domain.record.enums.LunchType;
 import com.growthon.domain.record.enums.RoutineType;
@@ -101,12 +102,6 @@ public class DailyRecordDTO {
     // 하교
     @Getter
     @Builder
-    public static class AwardInfo {
-        private String awardCode;
-    }
-
-    @Getter
-    @Builder
     public static class GoHomeResponse {
         private Long dailyRecordId;
         private String userName;
@@ -114,6 +109,6 @@ public class DailyRecordDTO {
         private int todayFocusMinutes;
         private double completedPeriods;
         private DailyStatus dailyStatus;
-        private List<AwardInfo> awards;
+        private List<TodayEarnedAwardResponse> awards;
     }
 }

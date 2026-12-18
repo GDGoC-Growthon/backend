@@ -40,7 +40,46 @@ public class User {
     @Column(name = "equipped_title", length = 30)
     private String equippedTitle;
 
+    @Builder.Default
+    @Column(name = "no_warning_periods", nullable = false)
+    private int noWarningPeriods = 0; // 적발 없이 유지한 교시 수
+
+    @Builder.Default
+    @Column(name = "attendance_days", nullable = false)
+    private int attendanceDays = 0; // 연속 출석일
+
+    @Column(name = "last_attendance_date")
+    private LocalDate lastAttendanceDate; // 마지막 출석일
+
     public void addTotalStudyMinutes(int minutes) {
         this.totalStudyMinutes += minutes;
+    }
+
+    public void updateEquippedTitle(String equippedTitle) {
+        this.equippedTitle = equippedTitle;
+    }
+
+    // 적발 없이 교시 완료 시 +1
+    public void increaseNoWarningPeriods() {
+        this.noWarningPeriods += 1;
+    }
+
+    // 적발 될 시 0으로 초기화
+    public void resetNoWarningPeriods() {
+        this.noWarningPeriods = 0;
+    }
+
+    // 연속 출석일을 더해주는 메소드
+    public void updateAttendance(LocalDate today) {
+        if (today.equals(this.lastAttendanceDate)) {
+            return;
+        }
+
+        if (today.minusDays(1).equals(this.lastAttendanceDate)) {
+            this.attendanceDays += 1; // 어제 출석했으면 연속 출석 +1
+        } else {
+            this.attendanceDays = 1;
+        }
+        this.lastAttendanceDate = today;
     }
 }

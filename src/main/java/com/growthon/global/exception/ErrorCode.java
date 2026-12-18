@@ -37,7 +37,12 @@ public enum ErrorCode {
     NOT_MY_RECORD("STUDY_004", HttpStatus.FORBIDDEN, "본인의 기록만 사용할 수 있습니다."),
     INSPECTION_SESSION_MISMATCH("STUDY_005", HttpStatus.BAD_REQUEST, "해당 교시의 불시점검이 아닙니다."),
     NOT_LUNCH_TIME("STUDY_006", HttpStatus.BAD_REQUEST, "이미 점심시간을 완료했거나 점심시간이 아닙니다."),
-    ALREADY_GO_HOME("STUDY_007", HttpStatus.BAD_REQUEST, "이미 하교한 상태입니다.");
+    ALREADY_GO_HOME("STUDY_007", HttpStatus.BAD_REQUEST, "이미 하교한 상태입니다."),
+
+    // Award
+    AWARD_NOT_EARNED("AWARD_001", HttpStatus.BAD_REQUEST, "보유하지 않은 상장입니다."),
+    NO_RANKING_DATA("AWARD_002", HttpStatus.NOT_FOUND, "지난달 공부 기록이 없습니다."),
+    NOTIFICATION_REQUIRED("AWARD_003", HttpStatus.FORBIDDEN, "불시점검 알림을 허용해야 이용할 수 있습니다.");
 
     private final String code;
     private final HttpStatus status;
