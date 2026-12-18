@@ -35,8 +35,9 @@ public enum ErrorCode {
     SESSION_NOT_FOUND("STUDY_002", HttpStatus.NOT_FOUND, "존재하지 않는 교시입니다."),
     INSPECTION_NOT_FOUND("STUDY_003", HttpStatus.NOT_FOUND, "존재하지 않는 불시점검 기록입니다."),
     NOT_MY_RECORD("STUDY_004", HttpStatus.FORBIDDEN, "본인의 기록만 사용할 수 있습니다."),
-    INSPECTION_SESSION_MISMATCH("STUDY_005", HttpStatus.BAD_REQUEST, "해당 교시의 불시점검이 아닙니다.");
-
+    INSPECTION_SESSION_MISMATCH("STUDY_005", HttpStatus.BAD_REQUEST, "해당 교시의 불시점검이 아닙니다."),
+    NOT_LUNCH_TIME("STUDY_006", HttpStatus.BAD_REQUEST, "이미 점심시간을 완료했거나 점심시간이 아닙니다."),
+    ALREADY_GO_HOME("STUDY_007", HttpStatus.BAD_REQUEST, "이미 하교한 상태입니다.");
 
     private final String code;
     private final HttpStatus status;
