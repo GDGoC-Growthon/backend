@@ -50,10 +50,11 @@ public enum ErrorCode {
     NOT_ON_TOILET("SESSION_008", HttpStatus.BAD_REQUEST, "화장실 이용 중인 상태가 아닙니다."),
     ON_TOILET_CANNOT_END("SESSION_009", HttpStatus.BAD_REQUEST, "화장실에서 복귀한 뒤 교시를 끝낼 수 있어요."),
 
+
     // Award
     AWARD_NOT_EARNED("AWARD_001", HttpStatus.BAD_REQUEST, "보유하지 않은 상장입니다."),
     NO_RANKING_DATA("AWARD_002", HttpStatus.NOT_FOUND, "지난달 공부 기록이 없습니다."),
-    NOTIFICATION_REQUIRED("AWARD_003", HttpStatus.BAD_REQUEST, "불시점검 알림을 허용해야 이용할 수 있습니다.");
+    NOTIFICATION_REQUIRED("AWARD_003", HttpStatus.FORBIDDEN, "불시점검 알림을 허용해야 이용할 수 있습니다.");
 
     private final String code;
     private final HttpStatus status;

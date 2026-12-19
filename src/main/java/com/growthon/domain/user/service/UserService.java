@@ -1,5 +1,9 @@
 package com.growthon.domain.user.service;
 
+import com.growthon.domain.user.dto.UserDto.NotificationResponse;
+import com.growthon.domain.user.dto.UserDto.NotificationRequest;
+import com.growthon.domain.user.dto.UserDto.BlackboardResponse;
+import com.growthon.domain.user.dto.UserDto.BlackboardRequest;
 import com.growthon.domain.user.dto.UserDto.LoginRequest;
 import com.growthon.domain.user.dto.UserDto.ReissueRequest;
 import com.growthon.domain.user.dto.UserDto.SignupRequest;
@@ -83,6 +87,46 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
 
         return issueTokens(user);
+    }
+
+    // 칠판 API - 조회
+    public BlackboardResponse getBlackboard(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        return BlackboardResponse.builder()
+                .goalText(user.getGoalText())
+                .dDayDate(user.getDDayDate())
+                .dDay(user.calculateDDay())
+                .build();
+    }
+
+    // 칠판 API - 수정
+    @Transactional
+    public BlackboardResponse updateBlackboard(Long userId, BlackboardRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        user.updateBlackboard(request.getGoalText(), request.getDDayDate());
+
+        return BlackboardResponse.builder()
+                .goalText(user.getGoalText())
+                .dDayDate(user.getDDayDate())
+                .dDay(user.calculateDDay())
+                .build();
+    }
+
+    // 불시점검 알림 설정 변경
+    @Transactional
+    public NotificationResponse updateNotification(Long userId, NotificationRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        user.updateNotificationAllowed(request.getNotificationAllowed());
+
+        return NotificationResponse.builder()
+                .notificationAllowed(user.isNotificationAllowed())
+                .build();
     }
 
     private TokenResponse issueTokens(User user) {

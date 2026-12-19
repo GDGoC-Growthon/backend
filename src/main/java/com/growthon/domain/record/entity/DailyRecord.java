@@ -33,10 +33,6 @@ public class DailyRecord {
     @Column(name = "routine_type", nullable = false, length = 20)
     private RoutineType routineType;
 
-    @Builder.Default  // 기본값 설정을 위해 Builder 뒤에 ".Default" 붙이기
-    @Column(name = "notification_allowed", nullable = false)
-    private boolean notificationAllowed = false;
-
     @Column(name = "target_periods", nullable = false)
     private double targetPeriods;
 
@@ -116,9 +112,8 @@ public class DailyRecord {
     }
 
     // 시간표 재설정 및 등교 상태 ATTENDING 설정
-    public void updateTimetable(RoutineType routineType, boolean notificationAllowed) {
+    public void updateTimetable(RoutineType routineType) {
         this.routineType = routineType;
-        this.notificationAllowed = notificationAllowed;
         this.targetPeriods = this.completedPeriods + 2.0;
         this.lunchCompleted = false;
         this.lunchType = null;
@@ -130,11 +125,6 @@ public class DailyRecord {
     public double getNextPeriodNumber() {
         double unit = (this.routineType == RoutineType.REGULAR) ? 1.0 : 0.5;
         return this.completedPeriods + unit;
-    }
-
-    // 불시점검 알림 허용 변경
-    public void updateNotificationAllowed(boolean notificationAllowed) {
-        this.notificationAllowed = notificationAllowed;
     }
 
     // 점심시간 활동 기록 및 완료 처리
