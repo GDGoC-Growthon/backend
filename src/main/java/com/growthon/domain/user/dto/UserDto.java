@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 public class UserDto {
 
     // 회원가입 (입학원서 / 생기부 등록)
@@ -76,4 +78,23 @@ public class UserDto {
         @Schema(description = "accessToken 재발급용")
         private String refreshToken;
     }
+
+    // 칠판 API
+    @Getter
+    @NoArgsConstructor
+    public static class BlackboardRequest {
+        @Size(max = 10, message = "목표는 10자 이내로 입력해주세요.")
+        private String goalText;
+
+        private LocalDate dDayDate;
+    }
+
+    @Getter
+    @Builder
+    public static class BlackboardResponse {
+        private String goalText;
+        private LocalDate dDayDate;
+        private Long dDay;
+    }
+
 }

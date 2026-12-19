@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "users")
@@ -31,7 +32,7 @@ public class User {
     @Column(name = "total_study_minutes", nullable = false)
     private int totalStudyMinutes = 0;
 
-    @Column(name = "goal_text", length = 100)
+    @Column(name = "goal_text", length = 10)
     private String goalText;
 
     @Column(name = "d_day_date")
@@ -81,5 +82,23 @@ public class User {
             this.attendanceDays = 1;
         }
         this.lastAttendanceDate = today;
+    }
+
+    public void updateBlackboard(String goalText, LocalDate dDayDate) {
+        if (goalText != null) {
+            this.goalText = goalText;
+        }
+        if (dDayDate != null) {
+            this.dDayDate = dDayDate;
+        }
+    }
+
+    // 디데이 계산
+    public Long calculateDDay () {
+        if (this.dDayDate == null) {
+            return null;
+        }
+
+        return ChronoUnit.DAYS.between(LocalDate.now(), this.dDayDate);
     }
 }

@@ -1,5 +1,7 @@
 package com.growthon.domain.user.controller;
 
+import com.growthon.domain.user.dto.UserDto.BlackboardRequest;
+import com.growthon.domain.user.dto.UserDto.BlackboardResponse;
 import com.growthon.domain.user.dto.UserDto.LoginRequest;
 import com.growthon.domain.user.dto.UserDto.ReissueRequest;
 import com.growthon.domain.user.dto.UserDto.SignupRequest;
@@ -15,6 +17,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "1. 회원가입 / 로그인", description = "입학원서 제출, 등교하기, 토큰 재발급")
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -36,7 +41,7 @@ public class UserController {
             @ApiResponse(responseCode = "409", description = "이미 사용 중인 아이디")
     })
     // 회원가입 → 201 Created
-    @PostMapping("/signup")
+    @PostMapping("/auth/signup")
     public ResponseEntity<SignupResponse> signup(@Valid @RequestBody SignupRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.signup(request));
     }
@@ -49,7 +54,7 @@ public class UserController {
     })
 
     // 로그인 → 200 OK
-    @PostMapping("/login")
+    @PostMapping("/auth/login")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(userService.login(request));
     }
@@ -62,8 +67,21 @@ public class UserController {
     })
 
     // 토큰 재발급 → 200 OK
-    @PostMapping("/token")
+    @PostMapping("/auth/token")
     public ResponseEntity<TokenResponse> reissue(@Valid @RequestBody ReissueRequest request) {
         return ResponseEntity.ok(userService.reissue(request));
+    }
+
+    // 칠판 API - 조회
+    @GetMapping("/blackboard")
+    public ResponseEntity<BlackboardResponse> getBlackboard(@AuthenticationPrincipal Long userId) {
+        return ResponseEntity.ok(userService.getBlackboard(userId));
+    }
+
+    // 칠판 API - 수정
+    @PatchMapping("/blackboard")
+    public ResponseEntity<BlackboardResponse> updateBlackboard(@AuthenticationPrincipal Long userId,
+                                                               @Valid @RequestBody BlackboardRequest request) {
+        return ResponseEntity.ok(userService.updateBlackboard(userId, request));
     }
 }

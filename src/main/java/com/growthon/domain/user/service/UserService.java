@@ -1,5 +1,7 @@
 package com.growthon.domain.user.service;
 
+import com.growthon.domain.user.dto.UserDto.BlackboardResponse;
+import com.growthon.domain.user.dto.UserDto.BlackboardRequest;
 import com.growthon.domain.user.dto.UserDto.LoginRequest;
 import com.growthon.domain.user.dto.UserDto.ReissueRequest;
 import com.growthon.domain.user.dto.UserDto.SignupRequest;
@@ -83,6 +85,33 @@ public class UserService {
                 .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
 
         return issueTokens(user);
+    }
+
+    // 칠판 API - 조회
+    public BlackboardResponse getBlackboard(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        return BlackboardResponse.builder()
+                .goalText(user.getGoalText())
+                .dDayDate(user.getDDayDate())
+                .dDay(user.calculateDDay())
+                .build();
+    }
+
+    // 칠판 API - 수정
+    @Transactional
+    public BlackboardResponse updateBlackboard(Long userId, BlackboardRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        user.updateBlackboard(request.getGoalText(), request.getDDayDate());
+
+        return BlackboardResponse.builder()
+                .goalText(user.getGoalText())
+                .dDayDate(user.getDDayDate())
+                .dDay(user.calculateDDay())
+                .build();
     }
 
     private TokenResponse issueTokens(User user) {
