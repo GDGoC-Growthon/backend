@@ -64,6 +64,10 @@ public class InspectionService {
         DailyRecord dailyRecord = session.getDailyRecord();
         dailyRecord.increaseWarningCount();
 
+        // 적발 시 연속 기록 초기화
+        session.updateHasWarning();
+        dailyRecord.getUser().resetNoWarningPeriods();
+
         int failedInspectionCount = inspectionLogRepository
                 .countByStudySessionDailyRecordIdAndResult(dailyRecord.getId(), InspectionResult.FAILED) + 1;
 
