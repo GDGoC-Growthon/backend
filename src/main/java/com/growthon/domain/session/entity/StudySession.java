@@ -83,6 +83,10 @@ public class StudySession {
     @Column(name = "ended_at")
     private LocalDateTime endedAt;
 
+    @Builder.Default
+    @Column(name = "has_warning", nullable = false)
+    private boolean hasWarning = false; // 이번 교시 중 적발 여부
+
     public void changeStudyMode(StudyMode studyMode) {
         this.studyMode = studyMode;
     }
@@ -111,5 +115,10 @@ public class StudySession {
 
     public boolean isOnToilet() {
         return this.toiletStartedAt != null;
+    }
+
+    // 적발 시 호출
+    public void updateHasWarning() {
+        this.hasWarning = true;
     }
 }

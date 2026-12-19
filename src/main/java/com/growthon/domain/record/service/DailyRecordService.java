@@ -1,9 +1,10 @@
 package com.growthon.domain.record.service;
 
+import com.growthon.domain.award.dto.UserAwardDTO.TodayEarnedAwardResponse;
+import com.growthon.domain.award.service.UserAwardService;
 import com.growthon.domain.record.dto.DailyRecordDTO.*;
 import com.growthon.domain.record.entity.DailyRecord;
 import com.growthon.domain.record.enums.DailyStatus;
-import com.growthon.domain.record.enums.LunchType;
 import com.growthon.domain.record.repository.DailyRecordRepository;
 import com.growthon.domain.user.entity.User;
 import com.growthon.domain.user.repository.UserRepository;
@@ -18,7 +19,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -26,6 +26,7 @@ public class DailyRecordService {
 
     private final UserRepository userRepository;
     private final DailyRecordRepository dailyRecordRepository;
+    private final UserAwardService userAwardService;
 
     // 등교
     public HomeResponse getHome(Long userId) {
@@ -203,6 +204,9 @@ public class DailyRecordService {
     // 하교
     @Transactional
     public GoHomeResponse goHome(Long userId, Long dailyRecordId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
         DailyRecord dailyRecord = dailyRecordRepository.findById(dailyRecordId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.DAILY_RECORD_NOT_FOUND));
 
@@ -225,7 +229,7 @@ public class DailyRecordService {
         }
 
         // 오늘 받은 상장 조회
-        List<AwardInfo> awards = List.of(); // Award 기능 구현 전이라 임시 빈 리스트
+        List<TodayEarnedAwardResponse> todayAwards = userAwardService.getTodayEarnedAwards(user);
 
         return GoHomeResponse.builder()
                 .dailyRecordId(dailyRecord.getId())
@@ -234,7 +238,7 @@ public class DailyRecordService {
                 .todayFocusMinutes(dailyRecord.getTodayFocusMinutes())
                 .completedPeriods(dailyRecord.getCompletedPeriods())
                 .dailyStatus(dailyRecord.getStatus())
-                .awards(awards)
+                .awards(todayAwards)
                 .build();
     }
 }

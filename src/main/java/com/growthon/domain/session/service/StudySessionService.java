@@ -1,5 +1,6 @@
 package com.growthon.domain.session.service;
 
+import com.growthon.domain.award.service.UserAwardService;
 import com.growthon.domain.inspection.entity.InspectionLog;
 import com.growthon.domain.inspection.enums.InspectionResult;
 import com.growthon.domain.inspection.enums.InspectionType;
@@ -12,6 +13,7 @@ import com.growthon.domain.session.dto.SessionDto.*;
 import com.growthon.domain.session.entity.StudySession;
 import com.growthon.domain.session.enums.SessionStatus;
 import com.growthon.domain.session.repository.StudySessionRepository;
+import com.growthon.domain.user.entity.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,7 @@ public class StudySessionService {
     private final StudySessionRepository studySessionRepository;
     private final DailyRecordRepository dailyRecordRepository;
     private final InspectionLogRepository inspectionLogRepository;
+    private final UserAwardService userAwardService;
 
     @Transactional
     public StartResponse startSession(StartRequest request) {
@@ -149,6 +152,10 @@ public class StudySessionService {
         DailyRecord dailyRecord = session.getDailyRecord();
         if (isOvertime) {
             dailyRecord.increaseWarningCount();
+
+            // 적발 시 연속 기록 초기화
+            session.updateHasWarning();
+            dailyRecord.getUser().resetNoWarningPeriods();
         }
 
         session.endToilet(addedAwayMinutes);
@@ -177,11 +184,26 @@ public class StudySessionService {
 
         DailyRecord dailyRecord = session.getDailyRecord();
         dailyRecord.addCompletedSession(session.getPeriodUnit(), recognizedFocusMinutes, session.getAwayMinutes());
-        dailyRecord.getUser().addTotalStudyMinutes(recognizedFocusMinutes);
+
+        User user = dailyRecord.getUser();
+        user.addTotalStudyMinutes(recognizedFocusMinutes);
 
         boolean isLunchTimeNext = !session.isSelfStudy()
                 && !dailyRecord.isLunchCompleted()
                 && dailyRecord.getCompletedPeriods() >= dailyRecord.getTargetPeriods();
+
+        // 적발 없이 교시 종료 시 연속 기록 +1
+        if (!session.isHasWarning()) {
+            user.increaseNoWarningPeriods();
+        }
+
+        // 정규 교시 완료 시 출석 인정
+        if (!session.isSelfStudy()) {
+            user.updateAttendance(dailyRecord.getStudyDate());
+        }
+
+        // 상장 조건 검사 및 지급
+        userAwardService.checkAndGrantAwards(user, dailyRecord);
 
         return CompleteResponse.builder()
                 .sessionId(session.getId())
@@ -216,6 +238,9 @@ public class StudySessionService {
         dailyRecord.addCompletedSession(0.0, recognizedFocusMinutes, session.getAwayMinutes());
         dailyRecord.getUser().addTotalStudyMinutes(recognizedFocusMinutes);
         dailyRecord.updateStatus(DailyStatus.GO_HOME);
+
+        // 상장 조건 검사 및 지급
+        userAwardService.checkAndGrantAwards(dailyRecord.getUser(), dailyRecord);
 
         return EarlyFinishResponse.builder()
                 .sessionId(session.getId())
