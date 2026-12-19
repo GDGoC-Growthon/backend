@@ -1,5 +1,7 @@
 package com.growthon.domain.user.controller;
 
+import com.growthon.domain.user.dto.UserDto.NotificationRequest;
+import com.growthon.domain.user.dto.UserDto.NotificationResponse;
 import com.growthon.domain.user.dto.UserDto.BlackboardRequest;
 import com.growthon.domain.user.dto.UserDto.BlackboardResponse;
 import com.growthon.domain.user.dto.UserDto.LoginRequest;
@@ -83,5 +85,12 @@ public class UserController {
     public ResponseEntity<BlackboardResponse> updateBlackboard(@AuthenticationPrincipal Long userId,
                                                                @Valid @RequestBody BlackboardRequest request) {
         return ResponseEntity.ok(userService.updateBlackboard(userId, request));
+    }
+
+    // 불시점검 알림 설정 변경
+    @PatchMapping("/notification")
+    public ResponseEntity<NotificationResponse> updateNotification(@AuthenticationPrincipal Long userId,
+                                                                   @Valid @RequestBody NotificationRequest request) {
+        return ResponseEntity.ok(userService.updateNotification(userId, request));
     }
 }

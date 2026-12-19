@@ -52,6 +52,10 @@ public class User {
     @Column(name = "last_attendance_date")
     private LocalDate lastAttendanceDate; // 마지막 출석일
 
+    @Builder.Default  // 기본값 설정을 위해 Builder 뒤에 ".Default" 붙이기
+    @Column(name = "notification_allowed", nullable = false)
+    private boolean notificationAllowed = false;
+
     public void addTotalStudyMinutes(int minutes) {
         this.totalStudyMinutes += minutes;
     }
@@ -94,11 +98,16 @@ public class User {
     }
 
     // 디데이 계산
-    public Long calculateDDay () {
+    public Long calculateDDay() {
         if (this.dDayDate == null) {
             return null;
         }
 
         return ChronoUnit.DAYS.between(LocalDate.now(), this.dDayDate);
+    }
+
+    // 불시점검 알림 허용 변경
+    public void updateNotificationAllowed(boolean notificationAllowed) {
+        this.notificationAllowed = notificationAllowed;
     }
 }

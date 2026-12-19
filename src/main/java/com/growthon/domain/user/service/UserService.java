@@ -1,5 +1,7 @@
 package com.growthon.domain.user.service;
 
+import com.growthon.domain.user.dto.UserDto.NotificationResponse;
+import com.growthon.domain.user.dto.UserDto.NotificationRequest;
 import com.growthon.domain.user.dto.UserDto.BlackboardResponse;
 import com.growthon.domain.user.dto.UserDto.BlackboardRequest;
 import com.growthon.domain.user.dto.UserDto.LoginRequest;
@@ -111,6 +113,19 @@ public class UserService {
                 .goalText(user.getGoalText())
                 .dDayDate(user.getDDayDate())
                 .dDay(user.calculateDDay())
+                .build();
+    }
+
+    // 불시점검 알림 설정 변경
+    @Transactional
+    public NotificationResponse updateNotification(Long userId, NotificationRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        user.updateNotificationAllowed(request.getNotificationAllowed());
+
+        return NotificationResponse.builder()
+                .notificationAllowed(user.isNotificationAllowed())
                 .build();
     }
 

@@ -2,6 +2,7 @@ package com.growthon.domain.user.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
@@ -97,4 +98,16 @@ public class UserDto {
         private Long dDay;
     }
 
+    // 불시점검 알림
+    @Getter
+    public static class NotificationRequest {
+        @NotNull(message = "알림 허용 여부는 필수입니다.")
+        private Boolean notificationAllowed;
+    }
+
+    @Getter
+    @Builder
+    public static class NotificationResponse {
+        private boolean notificationAllowed;
+    }
 }

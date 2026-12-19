@@ -35,9 +35,6 @@ public class DailyRecordDTO {
     public static class TimetableRequest {
         @NotNull(message = "루틴 타입은 필수입니다.")
         private RoutineType routineType;
-
-        @NotNull(message = "알림 허용 여부는 필수입니다.")
-        private Boolean notificationAllowed;
     }
 
     @Getter
@@ -51,20 +48,6 @@ public class DailyRecordDTO {
         private double completedPeriods;
         private double nextPeriodNumber; // 다음 교시
         private DailyStatus dailyStatus;
-    }
-
-    // 불시점검 알림
-    @Getter
-    public static class NotificationRequest {
-        @NotNull(message = "알림 허용 여부는 필수입니다.")
-        private Boolean notificationAllowed;
-    }
-
-    @Getter
-    @Builder
-    public static class NotificationResponse {
-        private Long dailyRecordId;
-        private boolean notificationAllowed;
     }
 
     // 쉬는 시간 - 오늘 시간표 조회
