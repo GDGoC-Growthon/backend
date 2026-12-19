@@ -41,7 +41,7 @@ public class UserAwardService {
                 .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
 
         // 알림 비허용 상태라면 예외 발생
-        if (!isNotificationAllowedToday(user)) {
+        if (!user.isNotificationAllowed()) {
             throw new ForbiddenException(ErrorCode.NOTIFICATION_REQUIRED);
         }
 
@@ -65,7 +65,7 @@ public class UserAwardService {
                 .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
 
         // 알림 허용 여부 확인
-        boolean notificationAllowed = isNotificationAllowedToday(user);
+        boolean notificationAllowed = user.isNotificationAllowed();
 
         // 얻은 상장 코드 리스트 만들기
         List<AwardCode> earnedCodes = userAwardRepository.findAllByUser(user).stream()
@@ -95,7 +95,7 @@ public class UserAwardService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
 
-        boolean notificationAllowed = isNotificationAllowedToday(user);
+        boolean notificationAllowed = user.isNotificationAllowed();
 
         LocalDate today = LocalDate.now();
         List<MonthlyRank> sortedRanks = sortingMonthlyRanks(today);
@@ -133,6 +133,11 @@ public class UserAwardService {
     // 상장 조건 만족 여부를 확인하고 저장
     @Transactional
     public List<AwardCode> checkAndGrantAwards(User user, DailyRecord dailyRecord) {
+        // 알림 비허용 시 빈리스트 반환
+        if (!user.isNotificationAllowed()) {
+            return List.of();
+        }
+
         List<AwardCode> newAwards = new ArrayList<>();
 
         // 노력상
@@ -244,7 +249,7 @@ public class UserAwardService {
 
         // 공부 시간 순으로 내림차순 정렬
         List<MonthlyRank> sortedRanks = monthlyMinutesByUser.keySet().stream()
-                .filter(u -> monthlyMinutesByUser.get(u) > 0) // 0분 공부한 사용자 제뢰
+                .filter(u -> u.isNotificationAllowed() && monthlyMinutesByUser.get(u) > 0) // 알림 허용 & 0분 초과 사용자만 포함
                 .map(u -> MonthlyRank.builder()
                         .userId(u.getId())
                         .name(u.getName())
@@ -264,6 +269,11 @@ public class UserAwardService {
 
     // 오늘 획득한 상장 목록 조회
     public List<TodayEarnedAwardResponse> getTodayEarnedAwards(User user) {
+        // 알림 비허용 시 빈리스트 반환
+        if (!user.isNotificationAllowed()) {
+            return List.of();
+        }
+
         return userAwardRepository.findAllByUserAndEarnedAt(user, LocalDate.now()).stream()
                 .map(userAward -> TodayEarnedAwardResponse.builder()
                         .awardCode(userAward.getAwardCode())
@@ -272,12 +282,5 @@ public class UserAwardService {
                         .title(userAward.getAwardCode().getTitle())
                         .build())
                 .toList();
-    }
-
-    // 알림 허용 여부 검증
-    private boolean isNotificationAllowedToday(User user) {
-        return dailyRecordRepository.findByUserAndStudyDate(user, LocalDate.now())
-                .map(DailyRecord::isNotificationAllowed)
-                .orElse(false);
     }
 }

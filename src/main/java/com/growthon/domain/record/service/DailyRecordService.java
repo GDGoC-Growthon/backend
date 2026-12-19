@@ -41,6 +41,7 @@ public class DailyRecordService {
                     .hasRecord(false)
                     .userName(user.getName())
                     .studyDate(LocalDate.now())
+                    .notificationAllowed(user.isNotificationAllowed())
                     .totalStudyMinutes(user.getTotalStudyMinutes())
                     .build();
         }
@@ -54,7 +55,7 @@ public class DailyRecordService {
                 .userName(user.getName())
                 .studyDate(dailyRecord.getStudyDate())
                 .routineType(dailyRecord.getRoutineType())
-                .notificationAllowed(dailyRecord.isNotificationAllowed())
+                .notificationAllowed(user.isNotificationAllowed())
                 .targetPeriods(dailyRecord.getTargetPeriods())
                 .completedPeriods(dailyRecord.getCompletedPeriods())
                 .nextPeriodNumber(dailyRecord.getNextPeriodNumber())
@@ -78,17 +79,13 @@ public class DailyRecordService {
         DailyRecord dailyRecord;
         if (existingRecord.isPresent()) {
             dailyRecord = existingRecord.get();
-            dailyRecord.updateTimetable(
-                    request.getRoutineType(),
-                    request.getNotificationAllowed()
-            );
+            dailyRecord.updateTimetable(request.getRoutineType());
         } else {
             dailyRecord = dailyRecordRepository.save(
                     DailyRecord.builder()
                             .user(user)
                             .studyDate(studyDate)
                             .routineType(request.getRoutineType())
-                            .notificationAllowed(request.getNotificationAllowed())
                             .targetPeriods(2.0)
                             .status(DailyStatus.ATTENDING)
                             .build()
@@ -101,29 +98,11 @@ public class DailyRecordService {
                 .dailyRecordId(dailyRecord.getId())
                 .studyDate(dailyRecord.getStudyDate())
                 .routineType(dailyRecord.getRoutineType())
-                .notificationAllowed(dailyRecord.isNotificationAllowed())
+                .notificationAllowed(user.isNotificationAllowed())
                 .targetPeriods(dailyRecord.getTargetPeriods())
                 .completedPeriods(dailyRecord.getCompletedPeriods())
                 .nextPeriodNumber(nextPeriodNumber)
                 .dailyStatus(dailyRecord.getStatus())
-                .build();
-    }
-
-    // 불시점검 알림 설정 변경
-    @Transactional
-    public NotificationResponse updateNotification(Long userId, Long dailyRecordId, NotificationRequest request) {
-        DailyRecord dailyRecord = dailyRecordRepository.findById(dailyRecordId)
-                .orElseThrow(() -> new NotFoundException(ErrorCode.DAILY_RECORD_NOT_FOUND));
-
-        if (!dailyRecord.isOwnedBy(userId)) {
-            throw new ForbiddenException(ErrorCode.NOT_MY_RECORD);
-        }
-
-        dailyRecord.updateNotificationAllowed(request.getNotificationAllowed());
-
-        return NotificationResponse.builder()
-                .dailyRecordId(dailyRecord.getId())
-                .notificationAllowed(dailyRecord.isNotificationAllowed())
                 .build();
     }
 

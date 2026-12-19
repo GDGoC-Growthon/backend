@@ -2,11 +2,14 @@ package com.growthon.domain.user.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
 
 public class UserDto {
 
@@ -75,5 +78,36 @@ public class UserDto {
         private String accessToken;
         @Schema(description = "accessToken 재발급용")
         private String refreshToken;
+    }
+
+    // 칠판 API
+    @Getter
+    @NoArgsConstructor
+    public static class BlackboardRequest {
+        @Size(max = 10, message = "목표는 10자 이내로 입력해주세요.")
+        private String goalText;
+
+        private LocalDate dDayDate;
+    }
+
+    @Getter
+    @Builder
+    public static class BlackboardResponse {
+        private String goalText;
+        private LocalDate dDayDate;
+        private Long dDay;
+    }
+
+    // 불시점검 알림
+    @Getter
+    public static class NotificationRequest {
+        @NotNull(message = "알림 허용 여부는 필수입니다.")
+        private Boolean notificationAllowed;
+    }
+
+    @Getter
+    @Builder
+    public static class NotificationResponse {
+        private boolean notificationAllowed;
     }
 }

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Entity
 @Table(name = "users")
@@ -31,7 +32,7 @@ public class User {
     @Column(name = "total_study_minutes", nullable = false)
     private int totalStudyMinutes = 0;
 
-    @Column(name = "goal_text", length = 100)
+    @Column(name = "goal_text", length = 10)
     private String goalText;
 
     @Column(name = "d_day_date")
@@ -50,6 +51,10 @@ public class User {
 
     @Column(name = "last_attendance_date")
     private LocalDate lastAttendanceDate; // 마지막 출석일
+
+    @Builder.Default  // 기본값 설정을 위해 Builder 뒤에 ".Default" 붙이기
+    @Column(name = "notification_allowed", nullable = false)
+    private boolean notificationAllowed = false;
 
     public void addTotalStudyMinutes(int minutes) {
         this.totalStudyMinutes += minutes;
@@ -81,5 +86,28 @@ public class User {
             this.attendanceDays = 1;
         }
         this.lastAttendanceDate = today;
+    }
+
+    public void updateBlackboard(String goalText, LocalDate dDayDate) {
+        if (goalText != null) {
+            this.goalText = goalText;
+        }
+        if (dDayDate != null) {
+            this.dDayDate = dDayDate;
+        }
+    }
+
+    // 디데이 계산
+    public Long calculateDDay() {
+        if (this.dDayDate == null) {
+            return null;
+        }
+
+        return ChronoUnit.DAYS.between(LocalDate.now(), this.dDayDate);
+    }
+
+    // 불시점검 알림 허용 변경
+    public void updateNotificationAllowed(boolean notificationAllowed) {
+        this.notificationAllowed = notificationAllowed;
     }
 }
