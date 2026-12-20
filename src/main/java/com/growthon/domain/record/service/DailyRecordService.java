@@ -6,6 +6,8 @@ import com.growthon.domain.record.dto.DailyRecordDTO.*;
 import com.growthon.domain.record.entity.DailyRecord;
 import com.growthon.domain.record.enums.DailyStatus;
 import com.growthon.domain.record.repository.DailyRecordRepository;
+import com.growthon.domain.session.enums.SessionStatus;
+import com.growthon.domain.session.repository.StudySessionRepository;
 import com.growthon.domain.user.entity.User;
 import com.growthon.domain.user.repository.UserRepository;
 import com.growthon.global.exception.BadRequestException;
@@ -27,6 +29,7 @@ public class DailyRecordService {
     private final UserRepository userRepository;
     private final DailyRecordRepository dailyRecordRepository;
     private final UserAwardService userAwardService;
+    private final StudySessionRepository studySessionRepository;
 
     // 등교
     public HomeResponse getHome(Long userId) {
@@ -192,6 +195,11 @@ public class DailyRecordService {
         if (!dailyRecord.isOwnedBy(userId)) {
             throw new ForbiddenException(ErrorCode.NOT_MY_RECORD);
         }
+
+        if (studySessionRepository.existsByDailyRecordIdAndStatus(dailyRecordId, SessionStatus.IN_PROGRESS)) {
+            throw new BadRequestException(ErrorCode.SESSION_ALREADY_IN_PROGRESS);
+        }
+
 
         DailyStatus dailyStatus = dailyRecord.getStatus();
 
