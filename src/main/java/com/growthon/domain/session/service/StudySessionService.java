@@ -177,7 +177,7 @@ public class StudySessionService {
         if (overtime) {
             dailyRecord.increaseWarningCount();
 
-            // [파트너] 적발 시 연속 기록 초기화
+            // 적발 시 연속 기록 초기화
             session.updateHasWarning();
             dailyRecord.getUser().resetNoWarningPeriods();
         }
