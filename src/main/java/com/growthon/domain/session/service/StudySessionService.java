@@ -229,7 +229,7 @@ public class StudySessionService {
         // 상장 조건 검사 및 지급
         userAwardService.checkAndGrantAwards(user, dailyRecord);
 
-        int breakSeconds = SessionRule.of(dailyRecord.getRoutineType()).breakSeconds();
+        int breakSeconds = SessionRule.of(session.getRoutineType()).breakSeconds();
 
         return CompleteResponse.builder()
                 .sessionId(session.getId())
@@ -271,7 +271,7 @@ public class StudySessionService {
         // 공부 시간이 늘었으니 상장 조건은 검사 (예: 누적 공부 시간 상장)
         userAwardService.checkAndGrantAwards(user, dailyRecord);
 
-        int breakSeconds = SessionRule.of(dailyRecord.getRoutineType()).breakSeconds();
+        int breakSeconds = SessionRule.of(session.getRoutineType()).breakSeconds();
 
         return StopResponse.builder()
                 .sessionId(session.getId())
