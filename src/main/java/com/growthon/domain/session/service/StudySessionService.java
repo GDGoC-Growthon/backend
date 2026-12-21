@@ -229,6 +229,8 @@ public class StudySessionService {
         // 상장 조건 검사 및 지급
         userAwardService.checkAndGrantAwards(user, dailyRecord);
 
+        int breakSeconds = SessionRule.of(dailyRecord.getRoutineType()).breakSeconds();
+
         return CompleteResponse.builder()
                 .sessionId(session.getId())
                 .status(session.getStatus())
@@ -239,6 +241,7 @@ public class StudySessionService {
                 .todayFocusMinutes(dailyRecord.getTodayFocusMinutes())
                 .remainingToiletChances(dailyRecord.getRemainingToiletChances())
                 .isLunchTimeNext(isLunchTimeNext)
+                .breakSeconds(breakSeconds)
                 .endedAt(now)
                 .build();
     }
@@ -268,6 +271,8 @@ public class StudySessionService {
         // 공부 시간이 늘었으니 상장 조건은 검사 (예: 누적 공부 시간 상장)
         userAwardService.checkAndGrantAwards(user, dailyRecord);
 
+        int breakSeconds = SessionRule.of(dailyRecord.getRoutineType()).breakSeconds();
+
         return StopResponse.builder()
                 .sessionId(session.getId())
                 .dailyRecordId(dailyRecord.getId())
@@ -275,6 +280,7 @@ public class StudySessionService {
                 .focusMinutes(recognizedFocusMinutes)
                 .todayFocusMinutes(dailyRecord.getTodayFocusMinutes())
                 .completedPeriods(dailyRecord.getCompletedPeriods())
+                .breakSeconds(breakSeconds)
                 .endedAt(now)
                 .build();
     }
@@ -301,6 +307,8 @@ public class StudySessionService {
             throw new BadRequestException(ErrorCode.SELF_STUDY_NOT_AVAILABLE);
         }
     }
+
+
 
     private boolean isTargetReached(DailyRecord dailyRecord) {
         return dailyRecord.getCompletedPeriods() >= dailyRecord.getTargetPeriods();
