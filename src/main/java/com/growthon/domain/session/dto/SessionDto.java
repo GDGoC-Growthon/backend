@@ -122,6 +122,7 @@ public class SessionDto {
         private int remainingToiletChances;
         private boolean isLunchTimeNext;
         private LocalDateTime endedAt;
+        private int breakSeconds;   // 다음 쉬는 시간 길이 (시간표 루틴 기준)
     }
 
     // 그만하기 응답. 이후 프론트가 하교 API(POST /{dailyRecordId}/go_home)를 호출
@@ -135,5 +136,6 @@ public class SessionDto {
         private int todayFocusMinutes;
         private double completedPeriods;
         private LocalDateTime endedAt;
+        private int breakSeconds;   // 다음 쉬는 시간 길이 (시간표 루틴 기준)
     }
 }
