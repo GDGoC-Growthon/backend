@@ -1,5 +1,6 @@
 package com.growthon.domain.user.entity;
 
+import com.growthon.domain.award.enums.AwardCode;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -51,6 +52,10 @@ public class User {
 
     @Column(name = "last_attendance_date")
     private LocalDate lastAttendanceDate; // 마지막 출석일
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "pinned_award_code", length = 30)
+    private AwardCode pinnedAwardCode; // 도전과제 고정
 
     @Builder.Default  // 기본값 설정을 위해 Builder 뒤에 ".Default" 붙이기
     @Column(name = "notification_allowed", nullable = false)
@@ -109,5 +114,9 @@ public class User {
     // 불시점검 알림 허용 변경
     public void updateNotificationAllowed(boolean notificationAllowed) {
         this.notificationAllowed = notificationAllowed;
+    }
+
+    public void updatePinnedAwardCode(AwardCode pinnedAwardCode) {
+        this.pinnedAwardCode = pinnedAwardCode;
     }
 }

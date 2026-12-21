@@ -59,6 +59,20 @@ public class UserAwardService {
                 .build();
     }
 
+    // 상장 타이틀 해제
+    @Transactional
+    public EquippedTitleResponse deleteEquippedTitle(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        user.updateEquippedTitle(null);
+
+        return EquippedTitleResponse.builder()
+                .awardCode(null)
+                .equippedTitle(null)
+                .build();
+    }
+
     // 게시판(도전과제/상장) 목록 조회
     public AwardBoardListResponse getAwardBoard(Long userId) {
         User user = userRepository.findById(userId)
@@ -222,6 +236,44 @@ public class UserAwardService {
         }
     }
 
+    // 도전과제 고정
+    @Transactional
+    public PinnedAwardResponse updatePinAward(Long userId, PinAwardRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        if (!user.isNotificationAllowed()) {
+            throw new ForbiddenException(ErrorCode.NOTIFICATION_REQUIRED);
+        }
+
+        // 이미 달성한 상장은 고정 불가
+        if (userAwardRepository.existsByUserAndAwardCode(user, request.getAwardCode())) {
+            throw new BadRequestException(ErrorCode.AWARD_ALREADY_EARNED);
+        }
+
+        user.updatePinnedAwardCode(request.getAwardCode());
+
+        return getPinnedAwardProgress(user);
+    }
+
+    // 도전과제 해제
+    @Transactional
+    public PinnedAwardResponse deletePinAward(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        user.updatePinnedAwardCode(null);
+
+        return PinnedAwardResponse.builder()
+                .pinnedAwardCode(null)
+                .title(null)
+                .challenge(null)
+                .condition(null)
+                .currentValue(0)
+                .targetValue(null)
+                .build();
+    }
+
     // 보유하지 않은 상장이면 DB에 저장하고 새로 획득한 목록에 추가하는 메서드
     private void grantIfNotEarned(User user, AwardCode awardCode, List<AwardCode> newAwards) {
         if (!userAwardRepository.existsByUserAndAwardCode(user, awardCode)) {
@@ -282,5 +334,42 @@ public class UserAwardService {
                         .title(userAward.getAwardCode().getTitle())
                         .build())
                 .toList();
+    }
+
+    // 현재 진행률 계산
+    private PinnedAwardResponse getPinnedAwardProgress(User user) {
+        AwardCode code = user.getPinnedAwardCode();
+        if (code == null) {
+            return null;
+        }
+
+        Integer currentValue = null;
+        Double targetValue = null;
+
+        switch (code) {
+            case DILIGENCE_10H, DILIGENCE_30H, DILIGENCE_50H -> {
+                currentValue = user.getTotalStudyMinutes();
+                targetValue = code.getTargetValue() * 60;
+            }
+            case EXEMPLARY -> {
+                currentValue = user.getNoWarningPeriods();
+                targetValue = code.getTargetValue();
+            }
+            case PERFECT_ATTENDANCE -> {
+                currentValue = user.getAttendanceDays();
+                targetValue = code.getTargetValue();
+            }
+            default -> {
+            }
+        }
+
+        return PinnedAwardResponse.builder()
+                .pinnedAwardCode(code)
+                .title(code.getTitle())
+                .challenge(code.getChallenge())
+                .condition(code.getCondition())
+                .currentValue(currentValue)
+                .targetValue(targetValue)
+                .build();
     }
 }

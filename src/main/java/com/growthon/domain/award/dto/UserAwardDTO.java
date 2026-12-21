@@ -9,7 +9,7 @@ import java.util.List;
 
 public class UserAwardDTO {
 
-    // 상장 타이틀 수정
+    // 상장 타이틀
     @Getter
     public static class EquipTitleRequest {
         @NotNull(message = "상장 코드는 필수입니다.")
@@ -75,5 +75,23 @@ public class UserAwardDTO {
         private String challenge;
         private String condition;
         private String title;
+    }
+
+    // 도전과제 고정
+    @Getter
+    public static class PinAwardRequest {
+        @NotNull(message = "상장 코드는 필수입니다.")
+        private AwardCode awardCode;
+    }
+
+    @Getter
+    @Builder
+    public static class PinnedAwardResponse {
+        private AwardCode pinnedAwardCode;
+        private String challenge;
+        private String condition;
+        private String title;
+        private int currentValue;
+        private Double targetValue;
     }
 }

@@ -54,7 +54,8 @@ public enum ErrorCode {
     // Award
     AWARD_NOT_EARNED("AWARD_001", HttpStatus.BAD_REQUEST, "보유하지 않은 상장입니다."),
     NO_RANKING_DATA("AWARD_002", HttpStatus.NOT_FOUND, "지난달 공부 기록이 없습니다."),
-    NOTIFICATION_REQUIRED("AWARD_003", HttpStatus.FORBIDDEN, "불시점검 알림을 허용해야 이용할 수 있습니다.");
+    NOTIFICATION_REQUIRED("AWARD_003", HttpStatus.FORBIDDEN, "불시점검 알림을 허용해야 이용할 수 있습니다."),
+    AWARD_ALREADY_EARNED("AWARD_004", HttpStatus.BAD_REQUEST, "이미 획득한 상장입니다.");
 
     private final String code;
     private final HttpStatus status;
