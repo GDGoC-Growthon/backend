@@ -101,6 +101,7 @@ public class UserAwardService {
         return AwardBoardListResponse.builder()
                 .notificationAllowed(notificationAllowed)
                 .awards(awards)
+                .pinnedAward(getPinnedAwardProgress(user))
                 .build();
     }
 
@@ -207,6 +208,11 @@ public class UserAwardService {
             grantIfNotEarned(user, AwardCode.IMPROVEMENT, newAwards);
         }
 
+        // 고정한 도전과제를 달성하면 해제
+        if (user.getPinnedAwardCode() != null && newAwards.contains(user.getPinnedAwardCode())) {
+            user.updatePinnedAwardCode(null);
+        }
+
         return newAwards;
     }
 
@@ -225,6 +231,11 @@ public class UserAwardService {
         Long topUserId = lastMonthRanks.get(0).getUserId();
         User topUser = userRepository.findById(topUserId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND));
+
+        // 고정한 도전과제를 달성하면 해제
+        if (topUser.getPinnedAwardCode() == AwardCode.ACADEMIC_EXCELLENCE) {
+            topUser.updatePinnedAwardCode(null);
+        }
 
         // 학업우수상 지급
         if (!userAwardRepository.existsByUserAndAwardCode(topUser, AwardCode.ACADEMIC_EXCELLENCE)) {
@@ -269,7 +280,7 @@ public class UserAwardService {
                 .title(null)
                 .challenge(null)
                 .condition(null)
-                .currentValue(0)
+                .currentValue(null)
                 .targetValue(null)
                 .build();
     }

@@ -54,6 +54,7 @@ public class UserAwardDTO {
     public static class AwardBoardListResponse {
         private boolean notificationAllowed;
         private List<AwardBoardResponse> awards;
+        private PinnedAwardResponse pinnedAward;
     }
 
     @Getter
@@ -91,7 +92,7 @@ public class UserAwardDTO {
         private String challenge;
         private String condition;
         private String title;
-        private int currentValue;
+        private Integer currentValue;
         private Double targetValue;
     }
 }
