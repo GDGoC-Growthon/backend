@@ -79,6 +79,10 @@ public class DailyRecord {
     @Column(nullable = false, length = 20)
     private DailyStatus status;
 
+    @Builder.Default
+    @Column(name = "inspection_fail_count", nullable = false)
+    private int inspectionFailCount = 0;
+
     public void addCompletedSession(double periodUnit, int focusMinutes, int awayMinutes) {
         this.completedPeriods += periodUnit;
         this.todayFocusMinutes += focusMinutes;
@@ -102,6 +106,11 @@ public class DailyRecord {
         this.warningCount += 1;
     }
 
+    public int increaseInspectionFailCount() {
+        this.inspectionFailCount = this.inspectionFailCount + 1;
+        return this.inspectionFailCount;
+    }
+
     public void updateStatus(DailyStatus status) {
         this.status = status;
     }
@@ -113,6 +122,10 @@ public class DailyRecord {
 
     // 시간표 재설정 및 등교 상태 ATTENDING 설정
     public void updateTimetable(RoutineType routineType) {
+        if (this.status != DailyStatus.ATTENDING) {          // 하교,조퇴,강제하교 뒤 다시 등교할 때만
+            this.inspectionFailCount = 0;                    // 불시점검 실패 횟수 초기화
+            this.warningCount = 0;                           // 오늘 경고 수(불시점검 + 화장실) 초기화
+        }
         this.routineType = routineType;
         this.targetPeriods = this.completedPeriods + 2.0;
         this.lunchCompleted = false;
