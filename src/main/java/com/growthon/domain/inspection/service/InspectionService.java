@@ -68,8 +68,8 @@ public class InspectionService {
         session.updateHasWarning();
         dailyRecord.getUser().resetNoWarningPeriods();
 
-        int failedInspectionCount = inspectionLogRepository
-                .countByStudySessionDailyRecordIdAndResult(dailyRecord.getId(), InspectionResult.FAILED) + 1;
+        // 이번 등교 기준 불시점검 실패 횟수 (다시 등교하면 0부터)
+        int failedInspectionCount = dailyRecord.increaseInspectionFailCount();
 
         PenaltyType penaltyType;
         List<String> copySentences;

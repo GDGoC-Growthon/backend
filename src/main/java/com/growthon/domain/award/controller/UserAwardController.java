@@ -70,17 +70,6 @@ public class UserAwardController {
         return ResponseEntity.ok(userAwardService.getMonthlyStudyRanking(userId));
     }
 
-    @Operation(summary = "[테스트용] 학업우수상 수동 지급", description = "지난달 1위 학업우수상 지급 테스트 (삭제 예정)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "학업우수상 지급 성공"),
-            @ApiResponse(responseCode = "404", description = "지난달 랭킹 데이터 또는 사용자 없음")
-    })
-    @PostMapping("/award/test/academic-excellence")
-    public ResponseEntity<Void> triggerAcademicExcellence() {
-        userAwardService.grantAcademicExcellence();
-        return ResponseEntity.ok().build();
-    }
-
     @Operation(summary = "상단에 도전과제 고정", description = "미달성 도전과제 중 1개를 상단에 고정 (불시점검 알림 허용 필수)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "도전과제 고정 성공"),
