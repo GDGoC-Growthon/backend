@@ -22,7 +22,7 @@
 | 서비스 | https://ppomogo.vercel.app |
 | 배포 서버 | https://pomogo.duckdns.org |
 | API 명세서 (Swagger UI) | https://pomogo.duckdns.org/swagger-ui/index.html |
-| 프론트엔드 레포 | https://ppomogo.vercel.app |
+| 프론트엔드 레포 | https://ppomogo.vercel.app/ |
 
 <br>
 
