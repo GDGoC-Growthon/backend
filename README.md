@@ -78,6 +78,7 @@
 
 ## 🏗 아키텍처
 
+```text
 [사용자 브라우저]
        │
        ▼
@@ -92,6 +93,7 @@
   │     │
   │     ▼
   └─ MySQL
+```
   
 <br>
 
@@ -165,7 +167,7 @@ json
 
 ## 📁 프로젝트 구조
 
-
+```text
 src/main/java/com/growthon
 ├── domain
 │   ├── award        # 상장, 도전과제, 이달의 공부왕 랭킹
@@ -177,6 +179,7 @@ src/main/java/com/growthon
     ├── config       # Security, Swagger 등 전역 설정
     ├── exception    # 공통 예외 처리 및 ErrorCode
     └── jwt          # JWT 토큰 발급 및 검증
+```
 
 
 각 도메인은 `controller` / `service` / `repository` / `entity` / `dto` / `enums`로 나뉘어 있습니다.
