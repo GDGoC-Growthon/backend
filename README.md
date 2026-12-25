@@ -142,7 +142,12 @@ users 1 ── N user_awards
 | 점심 | POST | `/api/v1/{dailyRecordId}/lunch/complete` | 점심시간 완료 |
 | | POST | `/api/v1/{dailyRecordId}/lunch/sleep_timeout` | 낮잠 미응답 (강제 하교) |
 | 하교 | POST | `/api/v1/{dailyRecordId}/go_home` | 하교 및 상장 정산 |
-| 상장 · 칠판 · 랭킹 | | Swagger 참고 | <!-- 담당자가 채워 주세요 --> |
+| 게시판 | GET | `/api/v1/award` | 도전과제 목록 조회 |
+| 게시판 | GET | `/api/v1/ranking` | 이달의 공부왕 랭킹 조회 |
+| 게시판 | PATCH | `/api/v1/award/equip` | 장착한 타이틀 수정 |
+| 게시판 | DELETE | `/api/v1/award/equip` | 장착한 타이틀 해제 |
+| 게시판 | PATCH | `/api/v1/award/pin` | 상단에 도전과제 고정 |
+| 게시판 | DELETE | `/api/v1/award/pin` | 상단에 도전과제 해제 |
 
 ### 에러 응답 형식
 
