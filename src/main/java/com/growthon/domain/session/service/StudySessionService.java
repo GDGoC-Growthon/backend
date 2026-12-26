@@ -57,13 +57,12 @@ public class StudySessionService {
 
         // 요청에 루틴이 있으면 그걸(자율 교시의 "한 교시 더"/"짧게 한 교시"), 없으면 시간표의 루틴
         RoutineType routine = (request.getRoutineType() != null)
-                ? request.getRoutineType()
-                : dailyRecord.getRoutineType();
+                ? request.getRoutineType() : dailyRecord.getRoutineType();  // 삼항 연산자 사용
         SessionRule rule = SessionRule.of(routine);
 
-        int sessionSequence = studySessionRepository.countByDailyRecordId(dailyRecord.getId()) + 1;
+        int sessionSequence = studySessionRepository.countByDailyRecordId(dailyRecord.getId()) + 1; // 오늘 몇 번째로 시작한 교시인지 확인(그만한 교시 포함)
         // getNextPeriodNumber()와 같은 기준(완료 교시 + 단위). 단, 이 교시의 실제 루틴으로 계산
-        double periodNumber = dailyRecord.getCompletedPeriods() + rule.periodUnit();
+        double periodNumber = dailyRecord.getCompletedPeriods() + rule.periodUnit();  // 화면에 보이는 교시 번호 (Ex. 완료 1.0 + 단축 0.5 = 2.5교시)
         LocalDateTime now = LocalDateTime.now();
 
         StudySession session = StudySession.builder()
@@ -74,12 +73,12 @@ public class StudySessionService {
                 .routineType(routine)
                 .studyMode(request.getStudyMode())
                 .status(SessionStatus.IN_PROGRESS)
-                .startedAt(now)
+                .startedAt(now)                     // 서버 시각으로 저장 -> 나중에 그만하기 시간을 계산할 때 이 값을 사용
                 .build();
-        studySessionRepository.save(session);
+        studySessionRepository.save(session);      // 새 객체이기 때문에 save() 필수
 
         List<ScheduledInspectionInfo> scheduledInfos =
-                createRandomInspections(session, rule.durationSeconds(), rule.inspectionCount());
+                createRandomInspections(session, rule.durationSeconds(), rule.inspectionCount());    // 불시점검 예약 + 응답
 
         return StartResponse.builder()
                 .sessionId(session.getId())
@@ -97,12 +96,12 @@ public class StudySessionService {
 
     private List<ScheduledInspectionInfo> createRandomInspections(StudySession session, int durationSeconds, int count) {
         List<ScheduledInspectionInfo> list = new ArrayList<>();
-        int minSec = INSPECTION_MARGIN_SECONDS;
-        int maxSec = durationSeconds - INSPECTION_MARGIN_SECONDS;
+        int minSec = INSPECTION_MARGIN_SECONDS;                        // 180초
+        int maxSec = durationSeconds - INSPECTION_MARGIN_SECONDS;      // 정규 3000 - 180 = 2820초
 
         for (int i = 0; i < count; i++) {
-            int randomSecond = ThreadLocalRandom.current().nextInt(minSec, maxSec + 1);
-            InspectionLog inspection = InspectionLog.builder()
+            int randomSecond = ThreadLocalRandom.current().nextInt(minSec, maxSec + 1);   // nextInt(a, b) : a 이상 b 미만 -> 끝 값 포함시키기 위해 1을 더함
+            InspectionLog inspection = InspectionLog.builder()                                   // ThreadLocalRandom : 여러 요청이 동시에 와도 서로 기다리지 않는 랜덤 생성기
                     .studySession(session)
                     .inspectionType(InspectionType.RANDOM_CALL)
                     .scheduledSecond(randomSecond)
@@ -115,14 +114,14 @@ public class StudySessionService {
                     .scheduledSecond(randomSecond)
                     .build());
         }
-        list.sort(Comparator.comparingInt(ScheduledInspectionInfo::getScheduledSecond));
+        list.sort(Comparator.comparingInt(ScheduledInspectionInfo::getScheduledSecond));  // 랜덤이라 순서가 섞일 수 있기 때문에 빨리 오는 점검부터 정렬해서 반환
         return list;
     }
 
     // ===== 공부 모드 변경 =====
     @Transactional
     public ChangeModeResponse changeMode(Long userId, Long sessionId, ChangeModeRequest request) {
-        StudySession session = getMySession(sessionId, userId);
+        StudySession session = getMySession(sessionId, userId);   // 내 교시 확인 -> 진행 중 확인 -> 변경
         checkInProgress(session);
 
         session.changeStudyMode(request.getStudyMode());
@@ -149,8 +148,8 @@ public class StudySessionService {
         }
 
         LocalDateTime now = LocalDateTime.now();
-        dailyRecord.useToiletChance();
-        session.startToilet(now);
+        dailyRecord.useToiletChance();     // 기회 0, 충전 카운트 0
+        session.startToilet(now);          // 화장실 시작 시각 저장 -> 응답의 maxAllowedSeconds(300) 프론트가 반환
 
         return ToiletStartResponse.builder()
                 .sessionId(session.getId())
@@ -170,12 +169,12 @@ public class StudySessionService {
 
         LocalDateTime now = LocalDateTime.now();
         int awaySeconds = (int) Duration.between(session.getToiletStartedAt(), now).getSeconds();
-        int addedAwayMinutes = (int) Math.ceil(awaySeconds / 60.0);
+        int addedAwayMinutes = (int) Math.ceil(awaySeconds / 60.0);  // 60.0으로 나누는 이유 : 370 / 60 -> 정수끼리라 6이 반환되기 때문에 올림이 안됨. -> 60.0으로 나눠야 6.16 반환 -> 7로 올릴 수 있음
         boolean overtime = awaySeconds > MAX_TOILET_SECONDS;
 
         DailyRecord dailyRecord = session.getDailyRecord();
         if (overtime) {
-            dailyRecord.increaseWarningCount();
+            dailyRecord.increaseWarningCount();          // 5분 넘길 시 불시점검 적발과 똑같이 경고
 
             // 적발 시 연속 기록 초기화
             session.updateHasWarning();
@@ -195,7 +194,7 @@ public class StudySessionService {
     // ===== 교시 종료 (완주) =====
     @Transactional
     public CompleteResponse completeSession(Long userId, Long sessionId) {
-        StudySession session = getMySession(sessionId, userId);
+        StudySession session = getMySession(sessionId, userId);   // 내 교시인지 확인 -> 수업 중인지 확인 -> 자리비움 상태 유무 확인
         checkInProgress(session);
         checkNotOnToilet(session);   // 자리 비움 중에는 타이머가 멈춰 있으므로 종료 불가
 
@@ -211,7 +210,7 @@ public class StudySessionService {
         User user = dailyRecord.getUser();
         user.addTotalStudyMinutes(recognizedFocusMinutes);
 
-        // 목표를 채웠고 아직 점심 전이면 → 다음은 점심시간 (점심 API로 이어짐)
+        // 일반 교시이고, 아직 점심 전이고, 목표를 채웠을 때 → true 반환 | 프론트가 이 값을 보고 점심시간 화면으로 넘어가짐(점심 API로 이어짐)
         boolean isLunchTimeNext = !session.isSelfStudy()
                 && !dailyRecord.isLunchCompleted()
                 && isTargetReached(dailyRecord);
@@ -288,7 +287,7 @@ public class StudySessionService {
     // 교시 시작 조건 (DailyRecord 상태 기준)
     private void validateCanStart(DailyRecord dailyRecord, boolean isSelfStudy) {
         // 하교(GO_HOME), 조퇴(EARLY_LEAVE), 낮잠 강제 하교(FORCED_LEAVE)면 불가 → 시간표를 다시 설정하면 ATTENDING으로 돌아옴
-        if (dailyRecord.getStatus() != DailyStatus.ATTENDING) {
+        if (dailyRecord.getStatus() != DailyStatus.ATTENDING) {      // 하교 / 조퇴 / 강제하교 상태인지 확인
             throw new BadRequestException(ErrorCode.NOT_ATTENDING);
         }
         // 교시는 한 번에 하나
@@ -308,14 +307,12 @@ public class StudySessionService {
         }
     }
 
-
-
-    private boolean isTargetReached(DailyRecord dailyRecord) {
+    private boolean isTargetReached(DailyRecord dailyRecord) {               // 하는 일 : 완료 교시 > 목표 교시 | 쓰는 곳 : 시작 조건, 점심 판단
         return dailyRecord.getCompletedPeriods() >= dailyRecord.getTargetPeriods();
     }
 
     // 교시를 찾고, 내 교시인지까지 확인
-    private StudySession getMySession(Long sessionId, Long userId) {
+    private StudySession getMySession(Long sessionId, Long userId) {       // 하는 일 : 교시 찾기 + 내 것인지 | 쓰는 곳 : 시작 빼고 전부
         StudySession session = studySessionRepository.findById(sessionId)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.SESSION_NOT_FOUND));
         if (!session.isOwnedBy(userId)) {
@@ -324,14 +321,14 @@ public class StudySessionService {
         return session;
     }
 
-    private void checkInProgress(StudySession session) {
+    private void checkInProgress(StudySession session) {         // 하는 일 : 진행 중인지 | 쓰는 곳 : 모드 변경, 화장실, 완주, 그만하기
         if (!session.isInProgress()) {
             throw new BadRequestException(ErrorCode.SESSION_ALREADY_ENDED);
         }
     }
 
     // 자리 비움 중에는 교시 타이머가 일시정지 상태 → 종료/그만하기 불가
-    private void checkNotOnToilet(StudySession session) {
+    private void checkNotOnToilet(StudySession session) {     // 하는 일 : 화장실 중이 아닌지 | 쓰는 곳 : 완주, 그만하기
         if (session.isOnToilet()) {
             throw new BadRequestException(ErrorCode.ON_TOILET_CANNOT_END);
         }
@@ -339,7 +336,7 @@ public class StudySessionService {
 
     // 그만하기 인정 분 = min(프론트 값, 실제 흐른 분 - 자리 비운 분, 루틴 최대 분), 0 미만이면 0
     // (자리 비운 시간은 타이머가 멈춰 있던 시간이라 빼야 프론트 타이머와 같은 기준이 됨)
-    private int calculateStopMinutes(StudySession session, int requestedMinutes, LocalDateTime now) {
+    private int calculateStopMinutes(StudySession session, int requestedMinutes, LocalDateTime now) {   // 하는 일 : 그만하기 인정 시간 | 쓰는 곳 : 그만하기
         long passedMinutes = Duration.between(session.getStartedAt(), now).toMinutes();
         long maxMinutes = Math.min(passedMinutes - session.getAwayMinutes(),
                 SessionRule.of(session.getRoutineType()).focusMinutes());
