@@ -22,7 +22,7 @@
 | 서비스 | https://ppomogo.vercel.app |
 | 배포 서버 | https://pomogo.duckdns.org |
 | API 명세서 (Swagger UI) | https://pomogo.duckdns.org/swagger-ui/index.html |
-| 프론트엔드 레포 | https://ppomogo.vercel.app/ |
+| 프론트엔드 레포 | https://ppomogo.vercel.app |
 
 <br>
 
@@ -198,9 +198,8 @@ src/main/java/com/growthon
 - MySQL (데이터베이스를 하나 만들어 두기)
 
 ### 2. Repository clone
-
+`
 git clone https://github.com/GDGoC-Growthon/backend.git
-<br>
 cd backend
 
 
