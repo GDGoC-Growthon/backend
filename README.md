@@ -198,8 +198,9 @@ src/main/java/com/growthon
 - MySQL (데이터베이스를 하나 만들어 두기)
 
 ### 2. Repository clone
-`
+
 git clone https://github.com/GDGoC-Growthon/backend.git
+<br>
 cd backend
 
 
