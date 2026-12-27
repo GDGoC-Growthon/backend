@@ -3,7 +3,7 @@
 > 뽀모도로 타이머와 고등학교 컨셉으로 공부 집중을 돕는 게이미피케이션 스터디 웹 서비스의 백엔드 API 서버입니다.
 
 혼자 공부할 때 붙잡아 줄 무언가가 없는 사람들을 위한 서비스입니다.
-교시 타이머로 공부하고, 쉬는 시간에 쉬고, 불시점검을 받고, 하교하며, 도전과제 달성 시 상장을 받습니다.
+등·하교를 하며, 교시 타이머로 공부하고, 쉬는 시간에 쉬고, 불시점검을 받고, 도전과제 달성 시 상장을 받습니다.
 진짜 학교에 다니는 것처럼 하루 공부 흐름을 만들어 줍니다.
 <br>
 ￼
@@ -101,7 +101,7 @@
 ## 🗂 ERD
 
 ￼<img width="1092" height="854" alt="Pasted Graphic 3" src="https://github.com/user-attachments/assets/c75bec7c-1333-4fba-a2df-8483238c3534" />
-
+<br>
 
 | 테이블 | 설명 |
 | :--- | :--- |
@@ -199,7 +199,7 @@ src/main/java/com/growthon
 - MySQL (데이터베이스를 하나 만들어 두기)
 
 ### 2. Repository clone
-`
+
 git clone https://github.com/GDGoC-Growthon/backend.git
 <br>
 cd backend
